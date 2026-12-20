@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JuanOS · Home Coach (Capa 1)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bgBase: '#0b0f17',
+            cardBase: '#131a26',
+            cardHover: '#1a2333',
+            accent: '#10b981',
+            accentDark: '#059669',
+            rest: '#f59e0b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Smooth ring progress transition */
+    #progress-ring {
+      transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f2937;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#0b0f17]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+            JuanOS <span class="text-slate-500 font-normal">·</span> Home Coach
+          </h1>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+              Capa 1: Casa
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Voice Toggle in Header -->
+      <button id="header-voice-btn" type="button" onclick="toggleVoice()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors bg-[#131a26] border-slate-700/80 text-emerald-400 hover:bg-[#1a2333]" aria-label="Alternar voz">
+        <svg id="header-voice-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+        </svg>
+        <svg id="header-voice-icon-off" class="w-4 h-4 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6" />
+        </svg>
+        <span id="header-voice-label">Voz ON</span>
+      </button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-3xl mx-auto px-4 pb-3">
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#131a26] border border-slate-800">
+        <button id="tab-btn-builder" type="button" onclick="switchTab('builder')" class="py-2.5 px-3 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm">
+          Armar Rutina
+        </button>
+        <button id="tab-btn-timer" type="button" onclick="switchTab('timer')" class="py-2.5 px-3 rounded-lg text-sm font-semibold transition-all text-slate-400 hover:text-white">
+          Entrenar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-32">
+
+    <!-- ==================== TAB 1: ARMAR RUTINA ==================== -->
+    <section id="tab-builder" class="space-y-6">
+
+      <!-- Quick Presets -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Presets Rápidos</h2>
+          <span id="selected-count-badge" class="text-xs font-semibold text-emerald-400">5 seleccionados</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="applyPreset('fullBody')" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#131a26] hover:bg-[#1a2333] border border-slate-700/80 text-white transition active:scale-95">
+            Full Body (5)
+          </button>
+          <button type="button" onclick="applyPreset('shadowCore')" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#131a26] hover:bg-[#1a2333] border border-slate-700/80 text-white transition active:scale-95">
+            Shadow + Core (4)
+          </button>
+          <button type="button" onclick="applyPreset('kbExpress')" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#131a26] hover:bg-[#1a2333] border border-slate-700/80 text-white transition active:scale-95">
+            Kettlebell Express (4)
+          </button>
+          <button type="button" onclick="clearSelection()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 transition active:scale-95">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- Timer Configuration -->
+      <div class="p-4 rounded-2xl bg-[#131a26] border border-slate-800 space-y-4">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Configuración del Timer</h2>
+
+        <!-- Format Selector -->
+        <div class="space-y-2">
+          <label class="text-xs text-slate-300 font-medium">Formato</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="format-emom" type="button" onclick="setFormat('emom')" class="p-3.5 rounded-xl border text-left transition-all bg-emerald-500/15 border-emerald-500 text-white">
+              <div class="font-bold text-sm">EMOM</div>
+              <div class="text-xs text-emerald-300/90 mt-0.5">60s por ronda (continuo)</div>
+            </button>
+            <button id="format-tabata" type="button" onclick="setFormat('tabata')" class="p-3.5 rounded-xl border text-left transition-all bg-[#0b0f17] border-slate-800 text-slate-300 hover:border-slate-700">
+              <div class="font-bold text-sm">Tabata</div>
+              <div class="text-xs text-slate-400 mt-0.5">40s trabajo / 20s descanso</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Duration Selector -->
+        <div class="space-y-2">
+          <label class="text-xs text-slate-300 font-medium">Duración total</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button id="dur-10" type="button" onclick="setDuration(10)" class="py-2.5 rounded-xl text-sm font-bold border transition-all bg-[#0b0f17] border-slate-800 text-slate-300 hover:border-slate-700">10m</button>
+            <button id="dur-15" type="button" onclick="setDuration(15)" class="py-2.5 rounded-xl text-sm font-bold border transition-all bg-[#0b0f17] border-slate-800 text-slate-300 hover:border-slate-700">15m</button>
+            <button id="dur-20" type="button" onclick="setDuration(20)" class="py-2.5 rounded-xl text-sm font-bold border transition-all bg-emerald-500/15 border-emerald-500 text-emerald-300">20m</button>
+            <button id="dur-30" type="button" onclick="setDuration(30)" class="py-2.5 rounded-xl text-sm font-bold border transition-all bg-[#0b0f17] border-slate-800 text-slate-300 hover:border-slate-700">30m</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise Library (Populated by JS) -->
+      <div id="exercise-library" class="space-y-6"></div>
+
+      <!-- Inline Validation Message Box (No alert()) -->
+      <div id="builder-toast" class="hidden p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-sm font-medium text-center"></div>
+    </section>
+
+    <!-- ==================== TAB 2: ENTRENAR ==================== -->
+    <section id="tab-timer" class="hidden space-y-6">
+
+      <!-- Phase & Round Header -->
+      <div class="flex items-center justify-between bg-[#131a26] border border-slate-800 rounded-2xl px-4 py-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Ronda</span>
+          <div class="text-lg font-extrabold text-white">
+            <span id="timer-round-current">1</span>
+            <span class="text-slate-500 font-semibold">/ <span id="timer-round-total">20</span></span>
+          </div>
+        </div>
+        <div class="text-center">
+          <span id="timer-phase-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            LISTO
+          </span>
+        </div>
+        <div class="text-right">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Formato</span>
+          <div id="timer-format-label" class="text-sm font-bold text-slate-200">EMOM · 20m</div>
+        </div>
+      </div>
+
+      <!-- Circular Countdown Card -->
+      <div class="bg-[#131a26] border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center shadow-xl">
+        <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center mb-5">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="88" fill="none" stroke="#1e293b" stroke-width="10" />
+            <circle id="progress-ring" cx="100" cy="100" r="88" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round"
+              stroke-dasharray="552.92" stroke-dashoffset="0" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="timer-clock" class="text-6xl sm:text-7xl font-extrabold tracking-tight tabular-nums text-white">01:00</span>
+            <span id="timer-elapsed" class="text-xs font-medium text-slate-400 mt-1">Restante en fase</span>
+          </div>
+        </div>
+
+        <!-- Current Exercise -->
+        <div class="space-y-1.5 max-w-md">
+          <p class="text-[11px] uppercase tracking-widest font-semibold text-slate-400">Ejercicio actual</p>
+          <h2 id="timer-current-exercise" class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+            Kettlebell Swings
+          </h2>
+          <p id="timer-current-cat" class="text-xs font-medium text-emerald-400">Kettlebell (12–24 kg)</p>
+        </div>
+
+        <!-- Next Exercise Preview -->
+        <div class="mt-5 px-4 py-2 rounded-xl bg-[#0b0f17] border border-slate-800/90 text-xs sm:text-sm text-slate-300">
+          <span class="text-slate-500 font-semibold">Siguiente:</span>
+          <span id="timer-next-exercise" class="font-semibold text-white ml-1">Push-ups clásicas / declinadas</span>
+        </div>
+
+        <!-- Completed Banner -->
+        <div id="timer-done-banner" class="hidden mt-5 w-full p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 font-bold text-sm">
+          ¡Entrenamiento completado! Excelente trabajo, Juan.
+        </div>
+
+        <!-- Controls -->
+        <div class="grid grid-cols-3 gap-3 w-full max-w-sm mt-7">
+          <button type="button" onclick="resetTimer()" class="py-3.5 px-3 rounded-2xl bg-[#0b0f17] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-sm transition active:scale-95 flex flex-col items-center justify-center gap-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.49 9A9 9 0 005.64 5.64L4 9m16 6l-1.64 3.36A9 9 0 013.51 15" />
+            </svg>
+            <span class="text-[11px]">Reiniciar</span>
+          </button>
+
+          <button id="btn-start-pause" type="button" onclick="toggleStartPause()" class="py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-95 flex flex-col items-center justify-center gap-1">
+            <svg id="icon-play" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="icon-pause" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
+            <span id="label-start-pause" class="text-[11px]">Iniciar</span>
+          </button>
+
+          <button type="button" onclick="skipToNext()" class="py-3.5 px-3 rounded-2xl bg-[#0b0f17] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-sm transition active:scale-95 flex flex-col items-center justify-center gap-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 4l10 8-10 8V4zm14 1v14" />
+            </svg>
+            <span class="text-[11px]">Saltar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Upcoming Sequence Preview -->
+      <div class="bg-[#131a26] border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Secuencia próxima</h3>
+          <span id="playlist-meta" class="text-[11px] font-medium text-slate-500">20 rondas</span>
+        </div>
+        <div id="playlist-preview" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom CTA (Visible on Builder Tab) -->
+  <div id="sticky-cta-bar" class="fixed bottom-0 inset-x-0 z-30 bg-[#0b0f17]/95 backdrop-blur-md border-t border-slate-800/80 p-4">
+    <div class="max-w-3xl mx-auto">
+      <button id="cta-start-workout" type="button" onclick="startWorkoutFromBuilder()" class="w-full py-4 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/20 transition active:scale-[0.98]">
+        Iniciar Entrenamiento (5 ejercicios)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. DATA: Home Exercise Library (16 exercises, 4 categories)
+    // =========================================================
+    const EXERCISE_CATEGORIES = [
+      {
+        id: 'kettlebell',
+        title: 'Kettlebell (12–24 kg)',
+        accent: 'text-emerald-400',
+        exercises: [
+          { id: 'kb-swings', name: 'Kettlebell Swings', hint: 'Potencia de cadera y cardio' },
+          { id: 'kb-goblet', name: 'Goblet Squats', hint: 'Sentadilla frontal profunda' },
+          { id: 'kb-row', name: 'Remo a una mano (Single-arm Row)', hint: 'Espalda y estabilidad de core' },
+          { id: 'kb-thrusters', name: 'Thrusters', hint: 'Sentadilla + press de hombro' },
+          { id: 'kb-rdl', name: 'Peso muerto rumano (RDL)', hint: 'Isquiotibiales y glúteo' },
+        ]
+      },
+      {
+        id: 'shadowboxing',
+        title: 'Shadowboxing (1 kg + bandas)',
+        accent: 'text-amber-400',
+        exercises: [
+          { id: 'sb-1kg', name: 'Asaltos de sombra con 1 kg', hint: 'Resistencia de hombros' },
+          { id: 'sb-jab', name: 'Jab-Cross con banda atrás', hint: 'Explosividad de golpeo' },
+          { id: 'sb-upper', name: 'Desplazamientos + uppercuts', hint: 'Juego de pies y ritmo' },
+        ]
+      },
+      {
+        id: 'bands',
+        title: 'Bandas elásticas',
+        accent: 'text-sky-400',
+        exercises: [
+          { id: 'bd-facepull', name: 'Face Pulls con banda', hint: 'Hombro posterior y postura' },
+          { id: 'bd-chest', name: 'Press de pecho con banda', hint: 'Empuje horizontal continuo' },
+          { id: 'bd-arms', name: 'Curl bíceps / Extensión tríceps', hint: 'Brazos con tensión constante' },
+        ]
+      },
+      {
+        id: 'bodyweight',
+        title: 'Peso corporal / Calistenia',
+        accent: 'text-violet-400',
+        exercises: [
+          { id: 'bw-pushups', name: 'Push-ups clásicas / declinadas', hint: 'Pecho, hombro y tríceps' },
+          { id: 'bw-bulgarian', name: 'Sentadilla búlgara', hint: 'Fuerza unilateral de pierna' },
+          { id: 'bw-sprawls', name: 'Sprawls / Burpees modificados', hint: 'Cardio metabólico' },
+          { id: 'bw-superman', name: 'Supermans con tracción', hint: 'Espalda alta y zona lumbar' },
+          { id: 'bw-plank', name: 'Plancha / Hollow Hold', hint: 'Estabilidad total de core' },
+        ]
+      }
+    ];
+
+    // Flattened lookup map for fast access
+    const EXERCISE_MAP = {};
+    EXERCISE_CATEGORIES.forEach(cat => {
+      cat.exercises.forEach(ex => {
+        EXERCISE_MAP[ex.id] = { ...ex, category: cat.title };
+      });
+    });
+
+    // Quick Presets
+    const PRESETS = {
+      fullBody: ['kb-swings', 'bw-pushups', 'kb-goblet', 'kb-row', 'bw-plank'],
+      shadowCore: ['sb-1kg', 'sb-jab', 'bw-sprawls', 'bw-plank'],
+      kbExpress: ['kb-swings', 'kb-goblet', 'kb-thrusters', 'kb-rdl'],
+    };
+
+    // =========================================================
+    // 2. APP STATE
+    // =========================================================
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // ~552.92
+
+    let state = {
+      activeTab: 'builder',
+      selectedIds: [...PRESETS.fullBody],
+      format: 'emom',      // 'emom' (60s work) | 'tabata' (40s work / 20s rest)
+      durationMin: 20,     // 10 | 15 | 20 | 30
+      voiceEnabled: true,
+
+      // Timer runtime state
+      playlist: [],        // Array of exercise objects for each round
+      currentRoundIndex: 0,
+      phase: 'work',       // 'work' | 'rest' | 'done'
+      timeLeft: 60,
+      phaseDuration: 60,
+      isRunning: false,
+      hasStartedOnce: false,
+      intervalId: null,
+    };
+
+    // AudioContext for subtle 3-2-1 beeps
+    let audioCtx = null;
+
+    // =========================================================
+    // 3. VOICE & SOUND ENGINE (Web Speech API + Beep fallback)
+    // =========================================================
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playBeep(freq = 880, durationMs = 110) {
+      if (!state.voiceEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + durationMs / 1000);
+      } catch (e) {
+        // Ignore audio errors on restricted environments
+      }
+    }
+
+    function speak(text) {
+      if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const esVoice =
+          voices.find(v => v.lang === 'es-CO') ||
+          voices.find(v => v.lang === 'es-ES') ||
+          voices.find(v => v.lang && v.lang.startsWith('es'));
+        if (esVoice) utter.voice = esVoice;
+        utter.lang = esVoice ? esVoice.lang : 'es-ES';
+        utter.rate = 1.05;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Graceful fallback
+      }
+    }
+
+    function toggleVoice() {
+      state.voiceEnabled = !state.voiceEnabled;
+      const btn = document.getElementById('header-voice-btn');
+      const iconOn = document.getElementById('header-voice-icon-on');
+      const iconOff = document.getElementById('header-voice-icon-off');
+      const label = document.getElementById('header-voice-label');
+
+      if (state.voiceEnabled) {
+        btn.classList.add('text-emerald-400');
+        btn.classList.remove('text-slate-400');
+        iconOn.classList.remove('hidden');
+        iconOff.classList.add('hidden');
+        label.textContent = 'Voz ON';
+        playBeep(660, 80);
+      } else {
+        btn.classList.remove('text-emerald-400');
+        btn.classList.add('text-slate-400');
+        iconOn.classList.add('hidden');
+        iconOff.classList.remove('hidden');
+        label.textContent = 'Voz OFF';
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    // =========================================================
+    // 4. BUILDER RENDERING & ACTIONS
+    // =========================================================
+    function renderLibrary() {
+      const container = document.getElementById('exercise-library');
+      container.innerHTML = '';
+
+      EXERCISE_CATEGORIES.forEach(cat => {
+        const section = document.createElement('div');
+        section.className = 'space-y-2.5';
+
+        const heading = document.createElement('h3');
+        heading.className = `text-xs font-bold uppercase tracking-wider ${cat.accent}`;
+        heading.textContent = cat.title;
+        section.appendChild(heading);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+
+        cat.exercises.forEach(ex => {
+          const isSelected = state.selectedIds.includes(ex.id);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.onclick = () => toggleExercise(ex.id);
+          card.className = isSelected
+            ? 'p-3.5 rounded-2xl border text-left transition-all active:scale-[0.98] bg-emerald-500/15 border-emerald-500 shadow-sm flex items-start justify-between gap-3'
+            : 'p-3.5 rounded-2xl border text-left transition-all active:scale-[0.98] bg-[#131a26] border-slate-800 hover:bg-[#1a2333] hover:border-slate-700 flex items-start justify-between gap-3';
+
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-sm font-bold ${isSelected ? 'text-white' : 'text-slate-200'} leading-snug">${ex.name}</div>
+              <div class="text-xs ${isSelected ? 'text-emerald-300/90' : 'text-slate-400'} mt-0.5">${ex.hint}</div>
+            </div>
+            <div class="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center border transition-colors ${isSelected ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'bg-[#0b0f17] border-slate-700 text-transparent'}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        section.appendChild(grid);
+        container.appendChild(section);
+      });
+
+      updateBuilderMeta();
+    }
+
+    function updateBuilderMeta() {
+      const count = state.selectedIds.length;
+      document.getElementById('selected-count-badge').textContent =
+        count === 1 ? '1 seleccionado' : `${count} seleccionados`;
+
+      const cta = document.getElementById('cta-start-workout');
+      cta.textContent = count === 1
+        ? 'Iniciar Entrenamiento (1 ejercicio)'
+        : `Iniciar Entrenamiento (${count} ejercicios)`;
+
+      if (count === 0) {
+        cta.classList.add('opacity-60');
+      } else {
+        cta.classList.remove('opacity-60');
+      }
+    }
+
+    function showBuilderToast(msg) {
+      const toast = document.getElementById('builder-toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    function toggleExercise(id) {
+      const idx = state.selectedIds.indexOf(id);
+      if (idx > -1) {
+        state.selectedIds.splice(idx, 1);
+      } else {
+        state.selectedIds.push(id);
+      }
+      renderLibrary();
+    }
+
+    function applyPreset(key) {
+      if (PRESETS[key]) {
+        state.selectedIds = [...PRESETS[key]];
+        renderLibrary();
+      }
+    }
+
+    function clearSelection() {
+      state.selectedIds = [];
+      renderLibrary();
+    }
+
+    function setFormat(fmt) {
+      state.format = fmt;
+      const emomBtn = document.getElementById('format-emom');
+      const tabataBtn = document.getElementById('format-tabata');
+      if (fmt === 'emom') {
+        emomBtn.className = 'p-3.5 rounded-xl border text-left transition-all bg-emerald-500/15 border-emerald-500 text-white';
+        emomBtn.querySelector('div:last-child').className = 'text-xs text-emerald-300/90 mt-0.5';
+        tabataBtn.className = 'p-3.5 rounded-xl border text-left transition-all bg-[#0b0f17] border-slate-800 text-slate-300 hover:border-slate-700';
+        tabataBtn.querySelector('div:last-child').className = 'text-xs text-slate-400 mt-0.5';
+      } else {
+        tabataBtn.className = 'p-3.5 rounded-xl border text-left transition-all bg-emerald-500/15 border-emerald-500 text-white';
+        tabataBtn.querySelector('div:last-child').className = 'text-xs text-emerald-300/90 mt-0.5';
+        emomBtn.className = 'p-3.5 rounded-xl border text-left transition-all bg-[#0b0f17] border-slate-800 text-slate-300 hover:border-slate-700';
+        emomBtn.querySelector('div:last-child').className = 'text-xs text-slate-400 mt-0.5';
+      }
+    }
+
+    function setDuration(min) {
+      state.durationMin = min;
+      [10, 15, 20, 30].forEach(val => {
+        const btn = document.getElementById(`dur-${val}`);
+        if (val === min) {
+          btn.className = 'py-2.5 rounded-xl text-sm font-bold border transition-all bg-emerald-500/15 border-emerald-500 text-emerald-300';
+        } else {
+          btn.className = 'py-2.5 rounded-xl text-sm font-bold border transition-all bg-[#0b0f17] border-slate-800 text-slate-300 hover:border-slate-700';
+        }
+      });
+    }
+
+    // =========================================================
+    // 5. NAVIGATION & WORKOUT BUILD
+    // =========================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const builderSec = document.getElementById('tab-builder');
+      const timerSec = document.getElementById('tab-timer');
+      const builderBtn = document.getElementById('tab-btn-builder');
+      const timerBtn = document.getElementById('tab-btn-timer');
+      const stickyBar = document.getElementById('sticky-cta-bar');
+
+      if (tab === 'builder') {
+        builderSec.classList.remove('hidden');
+        timerSec.classList.add('hidden');
+        stickyBar.classList.remove('hidden');
+        builderBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm';
+        timerBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition-all text-slate-400 hover:text-white';
+      } else {
+        if (state.playlist.length === 0) {
+          buildPlaylist();
+        }
+        builderSec.classList.add('hidden');
+        timerSec.classList.remove('hidden');
+        stickyBar.classList.add('hidden');
+        timerBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm';
+        builderBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition-all text-slate-400 hover:text-white';
+        renderTimerUI();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildPlaylist() {
+      const ids = state.selectedIds.length > 0 ? state.selectedIds : PRESETS.fullBody;
+      const totalRounds = state.durationMin; // 1 min per round for both EMOM (60s) and Tabata (40s+20s)
+      state.playlist = [];
+      for (let i = 0; i < totalRounds; i++) {
+        const exId = ids[i % ids.length];
+        state.playlist.push(EXERCISE_MAP[exId]);
+      }
+      state.currentRoundIndex = 0;
+      state.phase = 'work';
+      state.phaseDuration = state.format === 'emom' ? 60 : 40;
+      state.timeLeft = state.phaseDuration;
+      state.hasStartedOnce = false;
+      stopInterval();
+    }
+
+    function startWorkoutFromBuilder() {
+      if (state.selectedIds.length === 0) {
+        showBuilderToast('Selecciona al menos 1 ejercicio para iniciar tu entrenamiento.');
+        return;
+      }
+      buildPlaylist();
+      switchTab('timer');
+      renderTimerUI();
+    }
+
+    // =========================================================
+    // 6. TIMER ENGINE
+    // =========================================================
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function stopInterval() {
+      if (state.intervalId) {
+        clearInterval(state.intervalId);
+        state.intervalId = null;
+      }
+      state.isRunning = false;
+    }
+
+    function toggleStartPause() {
+      initAudio();
+
+      if (state.phase === 'done') {
+        resetTimer();
+        return;
+      }
+
+      if (state.isRunning) {
+        stopInterval();
+        renderTimerUI();
+      } else {
+        state.isRunning = true;
+        if (!state.hasStartedOnce) {
+          state.hasStartedOnce = true;
+          const currentEx = state.playlist[state.currentRoundIndex];
+          playBeep(980, 140);
+          speak(`Iniciando entrenamiento. Ronda 1: ${currentEx.name}`);
+        }
+        state.intervalId = setInterval(tick, 1000);
+        renderTimerUI();
+      }
+    }
+
+    function tick() {
+      if (state.timeLeft > 1) {
+        state.timeLeft -= 1;
+        // 3-2-1 countdown beeps & voice
+        if (state.timeLeft === 3 || state.timeLeft === 2 || state.timeLeft === 1) {
+          playBeep(660, 90);
+          speak(String(state.timeLeft));
+        }
+        renderTimerUI();
+      } else {
+        advancePhase();
+      }
+    }
+
+    function advancePhase() {
+      const isTabata = state.format === 'tabata';
+
+      if (isTabata && state.phase === 'work') {
+        // Transition to 20s rest
+        state.phase = 'rest';
+        state.phaseDuration = 20;
+        state.timeLeft = 20;
+        const nextEx = state.playlist[state.currentRoundIndex + 1];
+        playBeep(440, 180);
+        if (nextEx) {
+          speak(`Descanso. Siguiente: ${nextEx.name}`);
+        } else {
+          speak('Último descanso.');
+        }
+        renderTimerUI();
+        return;
+      }
+
+      // Move to next round
+      if (state.currentRoundIndex + 1 < state.playlist.length) {
+        state.currentRoundIndex += 1;
+        state.phase = 'work';
+        state.phaseDuration = isTabata ? 40 : 60;
+        state.timeLeft = state.phaseDuration;
+        const currentEx = state.playlist[state.currentRoundIndex];
+        playBeep(1040, 180);
+        speak(`Ronda ${state.currentRoundIndex + 1}: ${currentEx.name}`);
+        renderTimerUI();
+      } else {
+        // Workout complete
+        stopInterval();
+        state.phase = 'done';
+        state.timeLeft = 0;
+        playBeep(1200, 300);
+        speak('Entrenamiento completado. Excelente trabajo, Juan.');
+        renderTimerUI();
+      }
+    }
+
+    function skipToNext() {
+      if (state.phase === 'done') return;
+      advancePhase();
+    }
+
+    function resetTimer() {
+      stopInterval();
+      state.currentRoundIndex = 0;
+      state.phase = 'work';
+      state.phaseDuration = state.format === 'emom' ? 60 : 40;
+      state.timeLeft = state.phaseDuration;
+      state.hasStartedOnce = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      renderTimerUI();
+    }
+
+    // =========================================================
+    // 7. TIMER UI RENDERING
+    // =========================================================
+    function renderTimerUI() {
+      const totalRounds = state.playlist.length || 1;
+      const currentEx = state.playlist[state.currentRoundIndex] || { name: '—', category: '' };
+      const nextEx = state.playlist[state.currentRoundIndex + 1];
+
+      document.getElementById('timer-round-current').textContent = Math.min(state.currentRoundIndex + 1, totalRounds);
+      document.getElementById('timer-round-total').textContent = totalRounds;
+      document.getElementById('timer-format-label').textContent =
+        `${state.format === 'emom' ? 'EMOM' : 'Tabata'} · ${state.durationMin}m`;
+
+      document.getElementById('timer-clock').textContent = formatTime(state.timeLeft);
+      document.getElementById('timer-current-exercise').textContent = currentEx.name;
+      document.getElementById('timer-current-cat').textContent = currentEx.category;
+      document.getElementById('timer-next-exercise').textContent = nextEx ? nextEx.name : '¡Final del entrenamiento!';
+
+      // Phase badge & ring color
+      const badge = document.getElementById('timer-phase-badge');
+      const ring = document.getElementById('progress-ring');
+      const doneBanner = document.getElementById('timer-done-banner');
+      const elapsedLabel = document.getElementById('timer-elapsed');
+
+      const ratio = state.phaseDuration > 0 ? state.timeLeft / state.phaseDuration : 0;
+      const offset = RING_CIRCUMFERENCE * (1 - ratio);
+      ring.style.strokeDashoffset = offset;
+
+      if (state.phase === 'done') {
+        badge.textContent = 'COMPLETADO';
+        badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        ring.style.stroke = '#10b981';
+        doneBanner.classList.remove('hidden');
+        elapsedLabel.textContent = '¡Listo!';
+      } else if (state.phase === 'rest') {
+        badge.textContent = 'DESCANSO';
+        badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-amber-500/15 text-amber-400 border border-amber-500/35';
+        ring.style.stroke = '#f59e0b';
+        doneBanner.classList.add('hidden');
+        elapsedLabel.textContent = 'Recupera el aire';
+      } else {
+        badge.textContent = state.hasStartedOnce ? 'TRABAJO' : 'LISTO';
+        badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        ring.style.stroke = '#10b981';
+        doneBanner.classList.add('hidden');
+        elapsedLabel.textContent = 'Restante en fase';
+      }
+
+      // Play/Pause button
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const labelBtn = document.getElementById('label-start-pause');
+      if (state.isRunning) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        labelBtn.textContent = 'Pausar';
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        labelBtn.textContent = state.phase === 'done' ? 'Repetir' : (state.hasStartedOnce ? 'Reanudar' : 'Iniciar');
+      }
+
+      // Playlist preview
+      document.getElementById('playlist-meta').textContent = `${totalRounds} rondas`;
+      const preview = document.getElementById('playlist-preview');
+      preview.innerHTML = '';
+
+      state.playlist.forEach((ex, idx) => {
+        const isCurrent = idx === state.currentRoundIndex && state.phase !== 'done';
+        const isPast = idx < state.currentRoundIndex || state.phase === 'done';
+
+        const row = document.createElement('div');
+        row.className = isCurrent
+          ? 'flex items-center justify-between px-3 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-white'
+          : isPast
+          ? 'flex items-center justify-between px-3 py-2 rounded-xl bg-[#0b0f17]/50 border border-slate-800/50 text-slate-500 line-through'
+          : 'flex items-center justify-between px-3 py-2 rounded-xl bg-[#0b0f17] border border-slate-800/80 text-slate-300';
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 ${isCurrent ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">${idx + 1}</span>
+            <span class="text-xs sm:text-sm font-semibold truncate">${ex.name}</span>
+          </div>
+          <span class="text-[10px] font-semibold uppercase shrink-0 ml-2 ${isCurrent ? 'text-emerald-300' : 'text-slate-500'}">
+            ${isCurrent ? 'Ahora' : (state.format === 'emom' ? '60s' : '40/20')}
+          </span>
+        `;
+        preview.appendChild(row);
+      });
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLibrary();
+      buildPlaylist();
+      // Pre-load voices for Web Speech API
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    });
+  </script>
+</body>
+</html>
